@@ -1,15 +1,7 @@
-# Install portwatchx
+# Install PortWatchX or run a one-time port lookup
 
-You are an AI coding agent installing portwatchx (a local TCP-port
-dashboard). Follow these steps in order. If any step fails, stop and
-ask the user — do not retry, do not improvise.
+For the public npm package `portwatchx@0.2.0` on macOS or Linux, verify Node.js 20+ and `lsof` first. If the CLI is already installed, run `portwatchx ls`. A listing or a "No dev services" result completes the read-only lookup.
 
-1. `node --version`            (must be >= 20)
-2. `npm install -g portwatchx`
-3. `portwatchx ls`             (verification — must print a table or "No dev services")
-4. (macOS only) `portwatchx tray --install`
+If it is not installed, ask whether the user wants a one-off npm run (`npx portwatchx@0.2.0 ls`) or a global install (`npm install -g portwatchx@0.2.0`). Do not use sudo. Do not start a service or install a login item as a side effect of inspecting a port. The optional macOS `portwatchx tray --install` persists after login and requires a separate request for that behavior.
 
-## Do not
-- Run sudo for any of these.
-- Start the dashboard from your own shell (it dies when your shell exits;
-  use step 4 instead).
+If a command fails or the project is unknown, tell the user which step failed; do not alter another process to make the check pass. [Usage and limitations](./docs/port-owner.md).
