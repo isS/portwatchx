@@ -1,6 +1,6 @@
 {
   "name": "portwatchx",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "See which local dev project is using each TCP port on your machine.",
   "keywords": [
     "port",
