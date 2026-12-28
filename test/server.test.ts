@@ -24,6 +24,49 @@ const stubRows: PortRow[] = [
   },
 ]
 
+test('dashboard local requests require the actual local authority', async () => {
+  let scans = 0
+  const app = createApp(async () => { scans++; return [] }, () => 7575)
+  for (const [url, host] of [
+    ['http://outside.invalid:7575/api/ports', 'outside.invalid:7575'],
+    ['http://127.0.0.1:7575/api/ports', 'outside.invalid:7575'],
+    ['http://127.0.0.1:7576/api/ports', '127.0.0.1:7576'],
+    ['http://127.0.0.1:7575/api/ports', undefined],
+  ] as const) {
+    const result = await app.request(new Request(url, { headers: host ? { host } : {} }))
+    assert.strictEqual(result.status, 403)
+  }
+  assert.strictEqual(scans, 0)
+  for (const host of ['127.0.0.1:7575', 'localhost:7575']) {
+    const result = await app.request(new Request('http://' + host + '/api/ports', { headers: { host } }))
+    assert.strictEqual(result.status, 200)
+  }
+  assert.strictEqual(scans, 2)
+})
+
+test('dashboard management requests require local JSON and same-origin browser requests', async (t) => {
+  const signal = t.mock.method(process, 'kill', () => true)
+  const app = createApp(async () => [], () => 7575)
+  const host = '127.0.0.1:7575'
+  const result = (headers: Record<string, string>) => app.request(new Request('http://' + host + '/api/kill', {
+    method: 'POST',
+    headers: { host, 'content-type': 'application/json', ...headers },
+    body: JSON.stringify({ pid: 42 }),
+  }))
+  assert.strictEqual((await result({ 'content-type': 'text/plain' })).status, 415)
+  assert.strictEqual((await result({ origin: 'http://outside.invalid' })).status, 403)
+  assert.strictEqual((await result({ 'sec-fetch-site': 'cross-site' })).status, 403)
+  assert.strictEqual((await result({ origin: 'null' })).status, 403)
+  assert.strictEqual(signal.mock.callCount(), 0)
+  assert.strictEqual((await result({
+    origin: 'http://' + host,
+    'sec-fetch-site': 'same-origin',
+    'content-type': 'application/json; charset=utf-8',
+  })).status, 200)
+  assert.strictEqual((await result({})).status, 200)
+  assert.strictEqual(signal.mock.callCount(), 2)
+})
+
 test('GET /api/ports returns the scanner output', async () => {
   const app = createApp(async () => stubRows)
   const res = await app.request('/api/ports')
@@ -46,7 +89,7 @@ test('GET /api/ports handles scanner errors', async () => {
 })
 
 function killReq(body: unknown) {
-  return new Request('http://x/api/kill', {
+  return new Request('http://localhost/api/kill', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
