@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.1] - 2026-12-28
 
 ### Fixed
+- Bind the local dashboard explicitly to IPv4 loopback, consistent with its displayed address.
 - Report the actual npm package version from `portwatchx --version`, including when run outside the project directory.
 - Include the developer guide, agent usage FAQ, and demonstration image referenced by the README in the npm package.
 - Add regression tests that check CLI version consistency and verify README links against the actual npm archive.

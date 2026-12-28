@@ -75,7 +75,7 @@ export function createApp(scan: ScanFn = scanPorts) {
 export async function startServer(port: number): Promise<{ port: number; close: () => void }> {
   const app = createApp()
   return new Promise((resolve, reject) => {
-    const server = serve({ fetch: app.fetch, port }, (info) => {
+    const server = serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {
       resolve({
         port: info.port,
         close: () => server.close(),

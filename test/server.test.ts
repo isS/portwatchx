@@ -2,8 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { createApp } from '../src/server.ts'
+import { Server } from 'node:net'
+import { createApp, startServer } from '../src/server.ts'
 import type { PortRow } from '../src/scanner.ts'
+
+// Intercept the actual Node boundary before it can open a socket, even on regression.
+test('dashboard explicitly requests IPv4 loopback, never a wildcard interface', async (t) => {
+  const stopped = new Error('fixture: binding intercepted')
+  const bind = t.mock.method(Server.prototype, 'listen', () => { throw stopped })
+  await assert.rejects(startServer(0), err => err === stopped)
+  assert.strictEqual(bind.mock.callCount(), 1)
+  assert.strictEqual(bind.mock.calls[0].arguments[1], '127.0.0.1')
+})
 
 const stubRows: PortRow[] = [
   {
