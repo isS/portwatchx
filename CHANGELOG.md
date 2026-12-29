@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
+### Fixed
+- Bind the local dashboard explicitly to IPv4 loopback, consistent with its displayed address.
+- Validate local dashboard request authority and protect management requests with same-origin and JSON checks.
+- Report the actual npm package version from `portwatchx --version`, including when run outside the project directory.
+- Include the developer guide, agent usage FAQ, and demonstration image referenced by the README in the npm package.
+- Add regression tests that check CLI version consistency and verify README links against the actual npm archive.
+
+### Documentation
+- Explain the read-only port lookup, directory inference limits, and optional persistent menu bar behavior.
+
 ## [0.2.0] - 2026-07-02
 
 ### Added
@@ -28,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `portwatchx ls` CLI with `--all` / `--dev` filters.
 - `portwatchx tray` macOS menu-bar app.
 
-[Unreleased]: https://github.com/isS/portwatchx/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/isS/portwatchx/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/isS/portwatchx/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/isS/portwatchx/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/isS/portwatchx/releases/tag/v0.1.0

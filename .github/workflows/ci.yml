@@ -18,10 +18,13 @@ jobs:
     name: test (${{ matrix.os }}, node ${{ matrix.node }})
     strategy:
       fail-fast: false
+      # Limit concurrent hosted runner requests; still run every matrix cell.
+      max-parallel: 1
       matrix:
         os: [ubuntu-latest, macos-latest]
         node: [20, 22]
-    runs-on: ${{ matrix.os }}
+    # Keep check names stable while pinning the current macOS 26 ARM64 image.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26' || matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

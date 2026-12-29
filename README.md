@@ -16,10 +16,10 @@ When a local server reports `EADDRINUSE`, the process name alone may not help: t
 Requires Node.js 20+ and `lsof`. On macOS or Linux:
 
 ```sh
-npx portwatchx@0.2.0 ls
+npx portwatchx@0.2.1 ls
 ```
 
-npm may prompt to download the package. The `ls` command prints a table and exits; it does not start the dashboard, install a login item or stop a process. Find your port in the **Port** column, then check **Process**, **PID** and **Project** on the same row. The default list shows likely development services. Use `npx portwatchx@0.2.0 ls --all` for all visible TCP listeners.
+npm may prompt to download the package. The `ls` command prints a table and exits; it does not start the dashboard, install a login item or stop a process. Find your port in the **Port** column, then check **Process**, **PID** and **Project** on the same row. The default list shows likely development services. Use `npx portwatchx@0.2.1 ls --all` for all visible TCP listeners.
 
 ![PortWatchX CLI output for a local demo web server, limited to the test process](./assets/cli-port-owner-demo.png)
 
@@ -34,7 +34,7 @@ See the [agent usage notes](./docs/port-owner.md) for ambiguous results and the 
 ### Optional macOS menu bar
 
 ```sh
-npm install -g portwatchx@0.2.0
+npm install -g portwatchx@0.2.1
 portwatchx tray
 ```
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Command } from 'commander'
 import { platform } from 'node:os'
-import { realpathSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { dirname } from 'node:path'
 import open from 'open'
 import Table from 'cli-table3'
@@ -202,7 +202,7 @@ const program = new Command()
 program
   .name('portwatchx')
   .description('See which local dev project is using each TCP port.')
-  .version('0.1.0')
+  .version(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
 
 // Bare `portwatchx` with no subcommand → platform default (tray on macOS, dashboard elsewhere).
 program.action(defaultAction)

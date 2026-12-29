@@ -8,8 +8,31 @@ import { scanPorts } from './scanner.js'
 
 export type ScanFn = () => Promise<PortRow[]>
 
-export function createApp(scan: ScanFn = scanPorts) {
+const LOCAL_AUTHORITY = /^(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?$/i
+
+function validLocalRequest(url: URL, host: string | undefined, boundPort: (() => number) | undefined): boolean {
+  if (url.protocol !== 'http:' || url.username || url.password || !LOCAL_AUTHORITY.test(url.host)) return false
+  // Check the raw Host too, including for absolute-form HTTP request targets.
+  if (host !== undefined) {
+    if (!LOCAL_AUTHORITY.test(host)) return false
+    try {
+      if (new URL('http://' + host).host !== url.host) return false
+    } catch { return false }
+  } else if (boundPort) {
+    return false
+  }
+  return !boundPort || Number(url.port || 80) === boundPort()
+}
+
+export function createApp(scan: ScanFn = scanPorts, boundPort?: () => number) {
   const app = new Hono()
+
+  app.use('*', async (c, next) => {
+    if (!validLocalRequest(new URL(c.req.url), c.req.header('host'), boundPort)) {
+      return c.json({ success: false, error: 'local dashboard only' }, 403)
+    }
+    await next()
+  })
 
   app.get('/api/ports', async (c) => {
     try {
@@ -37,6 +60,15 @@ export function createApp(scan: ScanFn = scanPorts) {
   })
 
   app.post('/api/kill', async (c) => {
+    const origin = c.req.header('origin')
+    const fetchSite = c.req.header('sec-fetch-site')
+    if ((origin !== undefined && origin !== new URL(c.req.url).origin) ||
+        (fetchSite !== undefined && fetchSite !== 'same-origin')) {
+      return c.json({ success: false, error: 'same-origin request required' }, 403)
+    }
+    if (c.req.header('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
+      return c.json({ success: false, error: 'application/json required' }, 415)
+    }
     let body: { pid?: unknown; signal?: unknown }
     try {
       body = await c.req.json()
@@ -73,9 +105,11 @@ export function createApp(scan: ScanFn = scanPorts) {
 }
 
 export async function startServer(port: number): Promise<{ port: number; close: () => void }> {
-  const app = createApp()
+  let boundPort = port
+  const app = createApp(scanPorts, () => boundPort)
   return new Promise((resolve, reject) => {
-    const server = serve({ fetch: app.fetch, port }, (info) => {
+    const server = serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {
+      boundPort = info.port
       resolve({
         port: info.port,
         close: () => server.close(),
